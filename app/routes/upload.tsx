@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, type FormEvent } from "react";
 import Navbar from "~/Components/Navbar";
 import FileUploader from "~/Components/FileUploader";
 
