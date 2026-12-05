@@ -1,0 +1,64 @@
+import React, {useState} from 'react'
+import Navbar from "~/Components/Navbar";
+import FileUploader from "~/Components/FileUploader";
+
+const Upload = () => {
+    const [isProcessing, setIsProcessing] = useState(false);
+    const [isStatus, setIsStatus] = useState('');
+
+    const [file, setFile] = useState();
+    const handleOnFileSelect = (file: File | null)=> {
+       setFile(file);
+    }
+
+    const HandleSubmit = (e: FormEvent<HTMLFormElement>) => {
+
+    }
+
+    return (
+        <main className="bg-[url('/images/bg-main.svg')] bg-cover">
+            <Navbar />
+            <section className="main-section">
+                <div className="page-heading py-16">
+                   <h1>Smart feedback for your Dream Job</h1>
+                    {isProcessing ? (
+                        <>
+                            <h2>{isStatus}</h2>
+                            <img src="/images/resume-scan.gif" className='w-full' alt="Scaning"/>
+                        </>
+                    ): (
+                        <h2>Drop your resume for an ATS score and improvement tips.</h2>
+                    )}
+                    {!isProcessing && (
+                        <form id="upload-form" onSubmit={HandleSubmit} className="flex flex-col gap-4 mt-8">
+                            <div className="form-div">
+                                <label htmlFor="companyName">Company Name</label>
+                                <input type="text" placeholder="Company Name" name="companyName" id="companyName" />
+                            </div>
+                            <div className="form-div">
+                                <label htmlFor="job-title">Job Title</label>
+                                <input type="text" placeholder="Job Title" name="jobTitle" id="jobTitle" />
+                            </div>
+                            <div className="form-div">
+                                <label htmlFor="job-description">Job Description</label>
+                                <textarea
+                                    rows={5}
+                                    placeholder="Write a clear & concise job description with responsibilities & expectations"
+                                    name="jobDescription"
+                                    id="jobDescription" />
+                            </div>
+                            <div className="form-div">
+                                <label htmlFor="uploader">Upload Resume</label>
+                                <FileUploader onFileSelect={handleOnFileSelect} />
+                            </div>
+
+                            <button className="primary-button" type='submit'>Analyze Resume</button>
+                        </form>
+                    )}
+                </div>
+            </section>
+        </main>
+    )
+}
+export default Upload
+
