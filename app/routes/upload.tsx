@@ -1,18 +1,26 @@
-import React, {useState} from 'react'
+import React, { useState } from 'react'
 import Navbar from "~/Components/Navbar";
 import FileUploader from "~/Components/FileUploader";
 
 const Upload = () => {
     const [isProcessing, setIsProcessing] = useState(false);
     const [isStatus, setIsStatus] = useState('');
+    const [file, setFile] = useState<File | null>();
 
-    const [file, setFile] = useState();
     const handleOnFileSelect = (file: File | null)=> {
        setFile(file);
     }
 
     const HandleSubmit = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const form = e.currentTarget.closest('form');
+        if(!form) return;
+        const formData = new FormData(form);
 
+        const companyName = formData.get('companyName');
+        const jobTitle = formData.get('jobTitle');
+        const jobDescription = formData.get('jobDescription');
+        console.log({companyName, jobTitle, jobDescription, file});
     }
 
     return (

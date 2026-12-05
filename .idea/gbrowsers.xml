@@ -9,6 +9,10 @@
     {
       "name": "Resumind",
       "url": "http://localhost:5173/upload"
+    },
+    {
+      "name": "GBrowser - IntelliJ IDEs Plugin | Marketplace",
+      "url": "https://plugins.jetbrains.com/plugin/14458-gbrowser"
     }
   ]
 }]]></component>
