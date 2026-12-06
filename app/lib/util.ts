@@ -15,3 +15,6 @@ export const formatSize = (bytes: number): string => {
 
     return `${Number(size.toFixed(2))} ${units[unitIndex]}`;
 };
+
+/** Generates a UUID for unique users. */
+export const generateUUID = () => crypto.randomUUID();

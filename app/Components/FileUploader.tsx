@@ -1,7 +1,7 @@
 import React, {useCallback} from "react";
 import {useDropzone} from "react-dropzone";
 import { useState } from "react";
-import {formatSize} from "~/lib/formatSize";
+import {formatSize} from "~/lib/util";
 
 interface FileUploaderProps {
     onFileSelect?: (file: File | null) => void;
