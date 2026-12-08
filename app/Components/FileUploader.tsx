@@ -1,15 +1,16 @@
-import React, {useCallback} from "react";
+import React, {useCallback, useState} from "react";
 import {useDropzone} from "react-dropzone";
-import { useState } from "react";
 import {formatSize} from "~/lib/util";
 
 interface FileUploaderProps {
     onFileSelect?: (file: File | null) => void;
 }
 const FileUploader = ({ onFileSelect } : FileUploaderProps ) => {
+    const [file, setFile] = useState<File | null>(null);
 
     const onDrop = useCallback((acceptedFiles: File[]) => {
         const file = acceptedFiles[0] || null;
+        setFile(file);
         onFileSelect?.(file)
     },[onFileSelect]);
 
@@ -19,8 +20,6 @@ const FileUploader = ({ onFileSelect } : FileUploaderProps ) => {
         accept: {'application/pdf': ['.pdf']},
         maxSize: 20 * 1024 * 1024,
     });
-
-    const file = acceptedFiles[0] || null;
 
     return (
         <div className='w-full gradient-border' {...getRootProps()}>
@@ -39,8 +38,18 @@ const FileUploader = ({ onFileSelect } : FileUploaderProps ) => {
                                 </p>
                             </div>
                         </div>
-                        <button className="p-2 cursor-pointer">
-                            <img src="/icons/cross.svg" className="w-4 h-4" alt="Remove" onClick={(e) => {onFileSelect?.(null)}} />
+                        <button
+                            type="button"
+                            className="p-2 cursor-pointer"
+                            aria-label="Remove selected file"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setFile(null);
+                                onFileSelect?.(null);
+                            }}
+                        >
+                            <img src="/icons/cross.svg" className="w-4 h-4" alt="" />
                         </button>
                     </div>
             ) : (
