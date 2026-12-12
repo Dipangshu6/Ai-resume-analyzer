@@ -1,6 +1,8 @@
-import { useEffect } from "react";
-import { useLocation, useNavigate } from "react-router";
-import { usePuterStore } from "~/lib/puter";
+import { useEffect, useState } from "react";
+import { NavLink, redirect, useLocation, useNavigate } from "react-router";
+import { supabase } from "~/lib/supabase";
+import type { ReactFormState } from "react-dom/client";
+import { Link, } from "react-router"; 
 
 export const meta = () => ([
     { title: "Resumind | Auth" },
@@ -8,15 +10,51 @@ export const meta = () => ([
 ])
 
 export const Auth = () => {
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null)
+    
 
-    const { isLoading, auth } = usePuterStore()
     const location = useLocation()
     const next = location.pathname.split('next-')[1]
     const navigate = useNavigate()
 
-    useEffect(() => {
-        if(auth.isAuthenticated) navigate(next)
-    },[auth.isAuthenticated, next])
+    const HandleAuth = async (e: React.FormEvent) => {
+      e.preventDefault()
+      setIsLoading(true)
+      setError(null)
+      
+      // SignUp function
+      const SignUp = async() => {
+        const { data, error } = await supabase.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            emailRedirectTo: window.location.origin + "/auth",
+          },
+        });
+      }
+      }
+
+      // SignIn function
+      const SignIn = async() => {
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (signInError) {
+          setError("Error Occured:" + signInError.message);
+          setIsLoading(false);
+          return;
+        }
+        navigate("/");
+      }
+
+      const SignOut = async() => {
+        await supabase.auth.signOut();
+      }
+    
 
     return (
       <main className="bg-[url('/images/bg-auth.svg')] bg-cover min-h-screen flex items-center justify-center">
@@ -32,17 +70,38 @@ export const Auth = () => {
                   <p>Signing you in...</p>
                 </button>
               ) : (
-                <>
-                    {auth.isAuthenticated ? (
-                        <button className="auth-button" onClick={auth.signOut}>
-                            <p>Log Out</p>
-                        </button>
-                    ) : (
-                        <button className="auth-button" onClick={auth.signIn}>
-                            <p>Log In</p>
-                        </button>
-                    )}
-                </>
+                <div>
+                  <form onSubmit={HandleAuth}>
+                    <label htmlFor="email">Email</label>
+                    <input
+                      type="email"
+                      id="email"
+                      placeholder="m@example.com"
+                      onChange={(e) => setEmail(e.target.value)}
+                      value={email}
+                      required
+                    />
+                    <label htmlFor="password">Password</label>
+                    <input
+                      type="password"
+                      id="password"
+                      placeholder="Enter your Password"
+                      onChange={(e) => setPassword(e.target.value)}
+                      value={password}
+                      required
+                    />
+                    <NavLink
+                      to="auth/forgot-password"
+                      className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
+                    >
+                      Forgot your password?
+                    </NavLink>
+                    {error && <p className="text-sm text-red-500">{error}</p>}
+                    <button className="auth-button" type="submit">
+                      Login
+                    </button>
+                  </form>
+                </div>
               )}
             </div>
           </section>

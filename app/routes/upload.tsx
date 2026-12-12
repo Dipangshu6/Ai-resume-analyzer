@@ -6,7 +6,6 @@ import {useNavigate} from "react-router";
 import {convertPdfToImage} from "~/lib/pdf2img";
 import {generateUUID} from "~/lib/util";
 import {prepareInstructions} from "~/Constants";
-import {saveDemoResume} from "~/lib/demoStorage";
 
 export const meta = () => ([
     { title: "Resumind | Upload" },
@@ -35,8 +34,8 @@ const Upload = () => {
             return;
         }
 
-        const uuid = generateUUID();
         try {
+            const uuid = generateUUID();
             setIsStatus('Uploading to Puter...');
             const uploadFile = await fs.upload([file]);
             if (!uploadFile) throw new Error('Puter file upload failed');
@@ -58,27 +57,13 @@ const Upload = () => {
                 companyName, jobTitle, jobDescription, feedback: feedbackText,
             };
             await kv.set(`resume:${uuid}`, JSON.stringify(data));
+            setIsStatus('Ready. Opening resume...');
+            navigate(`/resume/${uuid}`);
         } catch (error) {
-            console.warn('Puter unavailable; saving this resume in local demo mode.', error);
-            setIsStatus('Puter is unavailable. Saving a local demo so you can test...');
-            try {
-                await saveDemoResume(uuid, {
-                    resume: file,
-                    preview: imageFile.file,
-                    fileName: file.name,
-                    companyName,
-                    jobTitle,
-                    jobDescription,
-                    feedback: 'Demo mode: Puter quota prevented AI analysis. The uploaded resume and preview are stored locally in this browser.',
-                });
-            } catch (storageError) {
-                setIsStatus(storageError instanceof Error ? storageError.message : 'Could not save local demo');
-                setIsProcessing(false);
-                return;
-            }
+            console.error('Could not analyze resume with Puter:', error);
+            setIsStatus(error instanceof Error ? error.message : 'Could not analyze resume. Please try again.');
+            setIsProcessing(false);
         }
-        setIsStatus('Ready. Opening resume...');
-        navigate(`/resume/${uuid}`);
     }
 
     const HandleSubmit = (e: FormEvent<HTMLFormElement>) => {
