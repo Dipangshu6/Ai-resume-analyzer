@@ -1,113 +1,174 @@
-import { useEffect, useState } from "react";
-import { NavLink, redirect, useLocation, useNavigate } from "react-router";
+import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router";
 import { supabase } from "~/lib/supabase";
-import type { ReactFormState } from "react-dom/client";
-import { Link, } from "react-router"; 
 
-export const meta = () => ([
-    { title: "Resumind | Auth" },
-    { name: "description", content: "Log In to the Auth" },
-])
+export const meta = () => [
+  { title: "Resumind | Auth" },
+  { name: "description", content: "Log in or create an account" },
+];
 
-export const Auth = () => {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null)
-    
+export default function Auth() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [mode, setMode] = useState<"login" | "signup">("signup");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmPassword, setConfirmPassword] = useState<string>('');
+  const navigate = useNavigate();
 
-    const location = useLocation()
-    const next = location.pathname.split('next-')[1]
-    const navigate = useNavigate()
+  async function handleAuth(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setIsLoading(true);
 
-    const HandleAuth = async (e: React.FormEvent) => {
-      e.preventDefault()
-      setIsLoading(true)
-      setError(null)
-      
-      // SignUp function
-      const SignUp = async() => {
-        const { data, error } = await supabase.auth.signUp({
-          email: email,
-          password: password,
+    try {
+      if (mode === "signup") {
+        if (password !== confirmPassword) {
+          setError("Passwords do not match.");
+          return;
+        }
+
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email,
+          password,
           options: {
-            emailRedirectTo: window.location.origin + "/auth",
+            emailRedirectTo: `${window.location.origin}/auth`,
           },
         });
-      }
-      }
 
-      // SignIn function
-      const SignIn = async() => {
+        if (signUpError) {
+          setError(signUpError.message);
+          return;
+        }
+
+        if (!data.session) {
+          setMode("login");
+          return;
+        }
+      } else {
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
+
         if (signInError) {
-          setError("Error Occured:" + signInError.message);
-          setIsLoading(false);
+          setError(signInError.message);
           return;
         }
-        navigate("/");
       }
 
-      const SignOut = async() => {
-        await supabase.auth.signOut();
-      }
-    
+      navigate("/");
+    } catch {
+      setError("An error occurred during authentication. Please try again.");
+    } finally {
+      setIsLoading(false);
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
+    }
+  }
 
-    return (
-      <main className="bg-[url('/images/bg-auth.svg')] bg-cover min-h-screen flex items-center justify-center">
-        <div className="gradient-border shadow-lg">
-          <section className="flex flex-col gap-8 bg-white rounded-2xl p-10">
-            <div className="flex flex-col items-center gap-2 text-center">
-              <h1>Welcome</h1>
-              <h2>Log In to Continue Your Job Journey</h2>
-            </div>
-            <div>
-              {isLoading ? (
-                <button className="auth-button animate-pulse">
-                  <p>Signing you in...</p>
-                </button>
-              ) : (
-                <div>
-                  <form onSubmit={HandleAuth}>
-                    <label htmlFor="email">Email</label>
-                    <input
-                      type="email"
-                      id="email"
-                      placeholder="m@example.com"
-                      onChange={(e) => setEmail(e.target.value)}
-                      value={email}
-                      required
-                    />
-                    <label htmlFor="password">Password</label>
-                    <input
-                      type="password"
-                      id="password"
-                      placeholder="Enter your Password"
-                      onChange={(e) => setPassword(e.target.value)}
-                      value={password}
-                      required
-                    />
-                    <NavLink
-                      to="auth/forgot-password"
-                      className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
-                    >
-                      Forgot your password?
-                    </NavLink>
-                    {error && <p className="text-sm text-red-500">{error}</p>}
-                    <button className="auth-button" type="submit">
-                      Login
-                    </button>
-                  </form>
-                </div>
-              )}
-            </div>
-          </section>
-        </div>
-      </main>
-    );
-};
+  return (
+    <main className="auth-page">
+      <div className="auth-card-shell">
+        <section className="auth-card" aria-labelledby="auth-title">
+          <div className="auth-brand">RESUMIND</div>
 
-export default Auth;
+          <header className="auth-heading">
+            <h1 id="auth-title" className="auth-title">
+              {mode === "signup" ? "Create your account" : "Welcome back"}
+            </h1>
+            <p className="auth-subtitle">
+              {mode === "signup"
+                ? "Start keeping your job search organized."
+                : "Log in to continue your job search."}
+            </p>
+          </header>
+
+          <form onSubmit={handleAuth} className="auth-form">
+            <div className="auth-field">
+              <label htmlFor="email">Email address</label>
+              <input
+                className="auth-input"
+                type="email"
+                id="email"
+                name="email"
+                placeholder="you@example.com"
+                autoComplete="email"
+                onChange={(event) => setEmail(event.target.value)}
+                value={email}
+                required
+              />
+            </div>
+
+            <div className="auth-field">
+              <label htmlFor="password">Password</label>
+              <input
+                className="auth-input"
+                type="password"
+                id="password"
+                name="password"
+                placeholder="At least 6 characters"
+                autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                minLength={6}
+                onChange={(event) => setPassword(event.target.value)}
+                value={password}
+                required
+              />
+            </div>
+
+            {mode === 'signup' && (
+              <div className="auth-field">
+                <label htmlFor="confirm-password">Confirm Password</label>
+                <input
+                  className="auth-input"
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  type="password"
+                  id="confirm-password"
+                  name="confirm-password"
+                  placeholder="Confirm your password"
+                  autoComplete="new-password"
+                  minLength={6}
+                  required
+                  />
+              </div>
+            )}
+
+            {error && (
+              <p className="auth-message auth-error" role="alert">
+                {error}
+              </p>
+            )}
+
+            <button
+              className="auth-submit"
+              type="submit"
+              disabled={isLoading}
+            >
+              {isLoading
+                ? "Please wait..."
+                : mode === "signup"
+                  ? "Create account"
+                  : "Log in"}
+            </button>
+          </form>
+
+          <p className="auth-switch-row">
+            {mode === "signup" ? "Already have an account?" : "New to Resumind?"}
+            <button
+              type="button"
+              className="auth-switch"
+              onClick={() => {
+                setMode(mode === "signup" ? "login" : "signup");
+                setError(null);
+              }}
+            >
+              {mode === "signup" ? "Log in" : "Create an account"}
+            </button>
+          </p>
+        </section>
+      </div>
+    </main>
+  );
+}
