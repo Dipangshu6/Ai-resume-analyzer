@@ -1,7 +1,6 @@
 import React, { useState, type FormEvent } from "react";
 import Navbar from "~/Components/Navbar";
 import FileUploader from "~/Components/FileUploader";
-import {usePuterStore} from "~/lib/puter";
 import {useNavigate} from "react-router";
 import {convertPdfToImage} from "~/lib/pdf2img";
 import {generateUUID} from "~/lib/util";
@@ -18,53 +17,11 @@ const Upload = () => {
     const [file, setFile] = useState<File | null>();
     const navigate = useNavigate();
 
-    const {isLoading, ai, kv, auth, fs} = usePuterStore()
-
     const handleOnFileSelect = (file: File | null)=> {
        setFile(file);
     }
 
-    const handleAnalyze = async ({companyName, jobTitle, jobDescription, file} : {companyName: string, jobTitle: string, jobDescription: string, file: File}) => {
-        setIsProcessing(true);
-        setIsStatus('Converting to Image...');
-        const imageFile = await convertPdfToImage(file)
-        if (!imageFile.file) {
-            setIsStatus(imageFile.error ?? 'Error: failed to convert PDF to image');
-            setIsProcessing(false);
-            return;
-        }
-
-        try {
-            const uuid = generateUUID();
-            setIsStatus('Uploading to Puter...');
-            const uploadFile = await fs.upload([file]);
-            if (!uploadFile) throw new Error('Puter file upload failed');
-
-            const uploadPreview = await fs.upload([imageFile.file]);
-            if (!uploadPreview) throw new Error('Puter preview upload failed');
-
-            setIsStatus('Analyzing resume with Puter...');
-            const analysis = await ai.feedback(
-                uploadFile.path,
-                prepareInstructions({ jobTitle, jobDescription })
-            );
-            if (!analysis) throw new Error('Puter analysis failed');
-            const feedbackText = typeof analysis.message.content === 'string'
-                ? analysis.message.content
-                : analysis.message.content[0]?.text ?? 'Analysis completed.';
-            const data = {
-                id: uuid, resumePath: uploadFile.path, imagePath: uploadPreview.path,
-                companyName, jobTitle, jobDescription, feedback: feedbackText,
-            };
-            await kv.set(`resume:${uuid}`, JSON.stringify(data));
-            setIsStatus('Ready. Opening resume...');
-            navigate(`/resume/${uuid}`);
-        } catch (error) {
-            console.error('Could not analyze resume with Puter:', error);
-            setIsStatus(error instanceof Error ? error.message : 'Could not analyze resume. Please try again.');
-            setIsProcessing(false);
-        }
-    }
+    const handleAnalyze = async ({companyName, jobTitle, jobDescription, file} : {companyName: string, jobTitle: string, jobDescription: string, file: File}) => {}
 
     const HandleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -90,7 +47,7 @@ const Upload = () => {
 
     return (
         <main className="bg-[url('/images/bg-main.svg')] bg-cover">
-            <Navbar />
+            <Navbar buttonText="Back To Home Page" linkTo="/" />
             <section className="main-section">
                 <div className="page-heading py-16">
                    <h1>Smart feedback for your Dream Job</h1>

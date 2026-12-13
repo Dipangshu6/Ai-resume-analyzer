@@ -2,9 +2,8 @@ import Navbar from "~/Components/Navbar";
 import type { Route } from "./+types/home";
 import { resumes } from "~/Constants";
 import { ResumeCard } from "~/Components/ResumeCard";
-import { usePuterStore } from "~/lib/puter";
 import { useNavigate } from "react-router"
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -14,16 +13,16 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home() {
-  const { auth } = usePuterStore();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (auth.isAuthenticated) navigate('/auth?next-');
-  }, [auth.isAuthenticated]);
+    
+  },[])
 
   return (
     <main className="bg-[url('/images/bg-main.svg')] bg-cover">
-      <Navbar />
+      <Navbar  buttonText="Upload Resume" linkTo="/upload" />
+      
       <section className="main-section">
         <div className="page-heading py-16">
           <h1>Track your Applications & Resume Rating</h1>

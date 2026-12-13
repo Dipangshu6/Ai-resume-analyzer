@@ -1,15 +1,17 @@
 import React from 'react'
 import {Link} from 'react-router'
 
-const Navbar = () => {
+const Navbar = ({buttonText, linkTo} : {buttonText: string, linkTo: string}) => {
   return (
     <nav className='navbar'>
-      <Link to="/">
+      <Link to="/" >
        <p className='text-2xl font-bold text-gradient'>Resumind</p>
       </Link>
-      <Link to="/upload" className='primary-button w-fit'>
-        Upload Resume
+      <div>
+      <Link to={linkTo} className='primary-button w-fit'>
+        {buttonText}
       </Link>
+      </div>
     </nav>
   )
 }
