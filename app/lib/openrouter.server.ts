@@ -1,7 +1,8 @@
 import { OpenRouter } from "@openrouter/sdk";
+import { log } from "console";
 
 const client = new OpenRouter({
-  apiKey: import.meta.env.VITE_OPENROUTER_API_KEY,
+  apiKey: process.env.OPENROUTER_API_KEY,
 });
 
 export async function reviewResumeWithOpenRouter(
@@ -36,4 +37,6 @@ export async function reviewResumeWithOpenRouter(
   });
 
   // Extract the output text, parse its JSON, and validate it as Feedback.
+  console.log("OpenRouter response:", JSON.stringify(response));
 }
+
